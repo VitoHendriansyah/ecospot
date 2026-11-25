@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="512" height="512">
+  <title>EcoSpot — pin lokasi dengan daun</title>
+  <rect width="108" height="108" rx="24" fill="#F6FAF0"/>
+  <path fill="#386A3B" d="M54 28C40 28 31 38 31 51C31 66 54 81 54 81C54 81 77 66 77 51C77 38 68 28 54 28Z"/>
+  <path fill="#fff" d="M44 59C39 45 51 39 66 39C65 53 58 65 46 62C49 53 55 48 60 45C52 48 46 53 44 59Z"/>
+</svg>

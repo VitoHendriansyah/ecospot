@@ -1,0 +1,10 @@
+{
+  "name": "ecospot-migration-tests",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node migration_test.mjs" },
+  "dependencies": {
+    "@electric-sql/pglite": "0.5.10",
+    "@electric-sql/pglite-postgis": "0.2.10"
+  }
+}

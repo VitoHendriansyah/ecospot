@@ -1,0 +1,42 @@
+name: ecospot
+description: "EcoSpot — aplikasi Android pelaporan titik sampah liar."
+publish_to: 'none'
+version: 0.1.1+2
+
+environment:
+  sdk: ^3.13.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_image_compress: ^2.5.1
+  firebase_core: ^4.15.1
+  firebase_messaging: ^16.7.1
+  flutter_map: ^8.3.2
+  flutter_map_marker_cluster: ^8.2.2
+  geolocator: ^14.1.1
+  http: ^1.6.0
+  image_picker: ^1.2.4
+  latlong2: ^0.9.1
+  provider: ^6.1.5+1
+  sqflite: ^2.4.5
+  path_provider: ^2.1.6
+  connectivity_plus: 7.3.1
+  path: ^1.9.1
+  supabase_flutter: ^2.18.3
+  google_sign_in: ^7.2.0
+  csv: ^8.0.0
+  share_plus: ^13.3.1
+  flutter_svg: ^2.3.0
+  shared_preferences: ^2.5.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  sqflite_common_ffi: ^2.4.5
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/logo.svg

@@ -1,0 +1,6 @@
+# Copy to key.properties only after creating your private release keystore.
+# Use forward slashes for Windows paths. Relative paths resolve from this file.
+storeFile=C:/Users/YOUR_USER/.ecospot/keys/ecospot-release.jks
+storePassword=REPLACE_LOCALLY
+keyAlias=ecospot
+keyPassword=REPLACE_LOCALLY

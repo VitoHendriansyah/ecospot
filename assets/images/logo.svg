@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 -8 176 204" width="176" height="204">
+  <defs>
+    <clipPath id="bin-clip" clipPathUnits="userSpaceOnUse">
+      <path clip-rule="evenodd" fill-rule="evenodd"
+        d="M -10 -10 H 210 V 210 H -10 Z M 187 30 A 32 32 0 1 0 123 30 A 32 32 0 1 0 187 30 Z"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#bin-clip)" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 80 25 L 85 10 L 115 10 L 120 25"/>
+    <path d="M 40 55 L 60 25 L 140 25 L 160 55 Z"/>
+    <rect x="30" y="55" width="140" height="10"/>
+    <path d="M 40 65 L 55 175 C 56 183 62 188 70 188 L 130 188 C 138 188 144 183 145 175 L 160 65 Z"/>
+    <path d="M 65 175 L 65 100 A 10 10 0 0 1 85 100 L 85 175"/>
+    <path d="M 115 175 L 115 100 A 10 10 0 0 1 135 100 L 135 175"/>
+  </g>
+  <circle cx="155" cy="30" r="32" fill="none" stroke="currentColor" stroke-width="10"/>
+  <path d="M 137 30 L 173 30 M 155 12 L 155 48" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round"/>
+</svg>
