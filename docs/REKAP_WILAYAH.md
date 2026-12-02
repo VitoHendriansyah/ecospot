@@ -1,6 +1,15 @@
 # Rekap wilayah dan waktu respons admin
 
-Pembaruan 25 November 2026. Dashboard dibuka dari **Admin → Statistik → Rekap wilayah dan waktu respons**. Hanya admin dengan cakupan kota atau kecamatan yang dapat memakainya. Pilihan wilayah dan angka berasal dari RPC, bukan dari penghitungan laporan pada perangkat.
+Pembaruan 2 Desember 2026. **Admin → Statistik** langsung menampilkan rekap kota, kecamatan, dan kelurahan. Hanya admin dengan cakupan kota atau kecamatan yang dapat memakainya. Pilihan wilayah dan angka berasal dari RPC, bukan dari penghitungan laporan pada perangkat.
+
+## Susunan tampilan
+
+- **Filter rekap:** tingkat, wilayah yang sesuai tingkat, periode, lalu tahun jika diperlukan. Bagian ini dapat ditutup untuk memberi ruang pada hasil. Pilihan tunggal wilayah tetap terlihat tetapi tidak perlu dibuka.
+- **Ringkasan** (awal): jumlah laporan dan rincian status pada wilayah/periode terpilih, serta satu tombol **Ekspor CSV sesuai filter**. Tabel lebar yang hanya mengulang satu wilayah tidak ditampilkan.
+- **Tren:** perbandingan antar tahun dan rincian Januari–Desember saat periode Per tahun dipilih.
+- **Waktu respons:** empat ukuran durasi beserta rata-rata/median/n, laporan pernah diteruskan, serta antrean lebih dari 48 jam. Definisi tetap tersedia melalui ikon info.
+
+Statistik lama per jenis sampah, total yang berulang, tombol pembuka halaman rekap, dan tombol ekspor lama dihapus dari antarmuka. Pergantian bagian tidak mengubah filter atau meminta data ulang. Tombol muat ulang rekap dan tarik-segarkan tetap tersedia. Revisi tampilan ini tidak memerlukan migrasi atau perubahan data.
 
 ## Pemasangan Supabase
 
@@ -70,7 +79,7 @@ Setiap ukuran menampilkan rata-rata, median, dan jumlah laporan yang benar-benar
 - **Menunggu verifikasi >2 hari:** laporan saat ini Baru yang dibuat lebih dari **48 jam** lalu, dalam wilayah terpilih. Angka ini memakai **semua periode**, terlepas dari filter tanggal. Tepat 48 jam belum termasuk.
 - Angka rekap adalah snapshot pada waktu pembacaan. Tombol refresh membaca ulang; pembacaan tidak mengirim notifikasi.
 
-Ekspor CSV lama tetap berada di halaman Statistik, memakai cakupan akun dan sembilan kolom PRD. Dashboard rekap sekarang juga menyediakan **Ekspor CSV sesuai filter**, berisi daftar laporan kota/kecamatan/kelurahan yang dipilih pada periode pembuatan terpilih. Pilih Tingkat rekap dahulu; Wilayah rekap hanya berisi wilayah pada tingkat itu dalam cakupan akun. Pergantian tingkat memilih induk yang sesuai atau wilayah pertama yang tersedia dan memperbarui pilihan tahun.
+Halaman Statistik menyediakan satu **Ekspor CSV sesuai filter**, berisi daftar laporan kota/kecamatan/kelurahan yang dipilih pada periode pembuatan terpilih. Pilih Tingkat rekap dahulu; Wilayah rekap hanya berisi wilayah pada tingkat itu dalam cakupan akun. Pergantian tingkat memilih induk yang sesuai atau wilayah pertama yang tersedia dan memperbarui pilihan tahun.
 
 CSV terfilter mempertahankan sembilan kolom laporan, dengan tanggal dalam ISO WIB `+07:00`, lalu menambahkan `wilayah_rekap,tingkat_rekap,periode,awal_wib_inklusif,akhir_wib_eksklusif`. Keterangan wilayah dan rentang tetap terbaca meskipun berkas diganti namanya. Semua memakai rentang server yang sama dengan dashboard. Perubahan batas periode/tahun selama ekspor ditolak dengan permintaan muat ulang, bukan diam-diam mengekspor rentang lain. Data terbaru dibaca saat ekspor; perubahan laporan yang terjadi sejak pembacaan dashboard dapat mengubah isi CSV. Nama yang berpotensi menjadi rumus spreadsheet dinetralkan. Semua halaman data harus berhasil diambil sebelum pilihan berbagi dibuka; ekspor ganda dan perubahan filter dikunci selama proses.
 
@@ -90,7 +99,9 @@ CSV terfilter mempertahankan sembilan kolom laporan, dengan tanggal dalam ISO WI
 | Beberapa penerusan untuk satu laporan | Indikator pernah diteruskan bertambah satu |
 | Laporan Baru >48 jam lalu di luar periode | Tetap masuk indikator menunggu, yang berlabel semua periode |
 | Rincian kelurahan saat ada laporan diteruskan | Kelompok Belum ditentukan kelurahan terlihat dan total tetap konsisten |
-| Mode terang/gelap, layar kecil | Filter, legenda, angka, tabel dan dialog info terbaca; tabel/grafik dapat digulir bila perlu |
+| Mode terang/gelap, layar kecil | Filter, ringkasan, pilihan bagian, legenda, angka, grafik dan dialog info terbaca tanpa overflow |
+| Buka tab Statistik | Langsung rekap wilayah; tidak ada statistik lama atau tombol menuju halaman rekap lain |
+| Beralih Ringkasan/Tren/Waktu respons | Filter tetap sama; setiap bagian hanya menampilkan informasi terkait |
 
 Hasil aktual dan pengiriman FCM nyata tidak diklaim dari tes lokal. Pengujian otomatis SQL memakai PostgreSQL/PostGIS lokal dengan fixture Auth/Storage/Vault/pg_net; tidak menerapkan migrasi ke Supabase hosted.
 
@@ -106,10 +117,14 @@ Hasil aktual dan pengiriman FCM nyata tidak diklaim dari tes lokal. Pengujian ot
 
 Regresi SQL lama berjalan sebelum aturan cakupan baru, kemudian dilanjutkan tes migrasi routing dan rekap. Fixture historis rekap dibuat hanya dalam transaksi database lokal yang dibatalkan setelah tes; tidak membuat akun/laporan contoh di Supabase hosted. Tes Flutter juga memeriksa respons kedaluwarsa, pencabutan cakupan saat halaman terbuka, menu Statistik → rekap, dan ekspor CSV lama yang tetap bekerja.
 
+### Pemeriksaan revisi tampilan, 2 Desember 2026
+
+`flutter analyze --no-pub` bersih dan seluruh **371 tes Flutter lulus**. Pemeriksaan mencakup integrasi langsung tab Statistik, hilangnya tampilan lama, pilihan tingkat/wilayah yang sesuai cakupan, filter/tahun yang bertahan saat berpindah bagian, CSV sesuai pilihan, serta layar kecil dalam tema terang dan gelap. Pratinjau widget juga diperiksa secara visual. Ini pemeriksaan lokal; pengujian manual pada APK di HP masih perlu dilakukan setelah pembaruan dipasang.
+
 ## Berkas utama
 
 - Migrasi `supabase/migrations/20261125000000_region_recap.sql`.
 - Model `lib/models/region_recap.dart`, kontrak `lib/services/region_recap_service.dart`, integrasi `supabase_service.dart`/`scoped_messages.dart`/`main.dart`.
-- `lib/providers/region_recap_provider.dart`, `lib/screens/admin/region_recap_screen.dart`, `lib/widgets/region_recap_charts.dart`, dan tombol masuk pada `lib/screens/admin/stats_screen.dart`.
+- `lib/providers/region_recap_provider.dart`, `lib/screens/admin/region_recap_screen.dart`, `lib/widgets/region_recap_charts.dart`, dan integrasi langsung pada `lib/screens/admin/stats_screen.dart`.
 - Tes `test/region_recap_service_test.dart`, `test/region_recap_screen_test.dart`, `test/region_recap_navigation_test.dart`, `supabase/tests/region_recap_checks.mjs`, dan harness migrasi.
 - Panduan ini dan catatan pembaruan `docs/REVISI_WILAYAH.md`.

@@ -174,22 +174,48 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                   ],
                 ),
               ),
-              IconButton(
-                tooltip: 'Muat ulang antrean',
-                onPressed: admin.isBusy ? null : admin.refresh,
-                icon: const Icon(Icons.refresh),
+              Builder(
+                builder: (context) {
+                  final tabs = DefaultTabController.of(context);
+                  return AnimatedBuilder(
+                    animation: tabs,
+                    builder: (context, _) => tabs.index < 4
+                        ? IconButton(
+                            tooltip: 'Muat ulang antrean',
+                            onPressed: admin.isBusy ? null : admin.refresh,
+                            icon: const Icon(Icons.refresh),
+                          )
+                        : const SizedBox.shrink(),
+                  );
+                },
               ),
             ],
           ),
-          if (admin.isBusy) const LinearProgressIndicator(),
-          if (admin.error != null)
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Text(
-                admin.error!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            ),
+          Builder(
+            builder: (context) {
+              final tabs = DefaultTabController.of(context);
+              return AnimatedBuilder(
+                animation: tabs,
+                builder: (context, _) => tabs.index >= 4
+                    ? const SizedBox.shrink()
+                    : Column(
+                        children: [
+                          if (admin.isBusy) const LinearProgressIndicator(),
+                          if (admin.error != null)
+                            Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: Text(
+                                admin.error!,
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.error,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+              );
+            },
+          ),
           Expanded(
             child: TabBarView(
               children: [
@@ -197,7 +223,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                 _list(admin, ReportStatus.diverifikasi),
                 _list(admin, ReportStatus.ditolak),
                 _list(admin, ReportStatus.baru, forwarded: true),
-                _advanced(const StatsScreen()),
+                const StatsScreen(),
                 _advanced(const UsersScreen()),
               ],
             ),

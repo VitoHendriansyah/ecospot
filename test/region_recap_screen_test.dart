@@ -39,6 +39,8 @@ const recapCounts = <ReportStatus, int>{
 };
 
 RegionRecap recapFixture({
+  RegionOption scope = recapScope,
+  List<RegionOption> regions = const [recapScope, recapKelA, recapKelB],
   RegionOption selected = recapScope,
   RecapPeriod period = RecapPeriod.all,
   String groupLevel = 'kecamatan',
@@ -46,9 +48,9 @@ RegionRecap recapFixture({
   int? year,
   bool empty = false,
 }) => RegionRecap(
-  scope: recapScope,
+  scope: scope,
   selected: selected,
-  regions: const [recapScope, recapKelA, recapKelB],
+  regions: regions,
   groupLevel: groupLevel,
   period: period,
   asOf: DateTime.utc(2026, 11, 25, 8),
@@ -151,10 +153,12 @@ class FakeRegionRecapService implements RegionRecapService {
 class ExportRecapFake extends FakeRegionRecapService
     implements RegionRecapExportService {
   int exports = 0;
+  RegionRecap? exportedSelection;
   Completer<RegionRecapExport>? pending;
   @override
   Future<RegionRecapExport> loadRegionRecapExport(RegionRecap selection) async {
     exports++;
+    exportedSelection = selection;
     return pending?.future ??
         RegionRecapExport(Uint8List.fromList([1, 2, 3]), 'ecospot.csv');
   }
@@ -358,7 +362,13 @@ void main() {
         );
         expect(regionSelector.items!.map((item) => item.value), ['district-a']);
         expect(tester.takeException(), isNull);
-        await recapScrollTo(tester, find.text('Waktu respons'));
+        await recapScrollTo(
+          tester,
+          find.byKey(const ValueKey('recap-section-response')),
+        );
+        await tester.tap(find.byKey(const ValueKey('recap-section-response')));
+        await tester.pumpAndSettle();
+        await recapScrollTo(tester, find.byTooltip('Definisi Waktu respons'));
         await tester.tap(find.byTooltip('Definisi Waktu respons'));
         await tester.pumpAndSettle();
         expect(
@@ -384,6 +394,12 @@ void main() {
           ),
           findsOneWidget,
         );
+        await recapScrollTo(
+          tester,
+          find.byKey(const ValueKey('recap-section-trends')),
+        );
+        await tester.tap(find.byKey(const ValueKey('recap-section-trends')));
+        await tester.pumpAndSettle();
         await recapScrollTo(tester, find.text('Perbandingan antar tahun'));
         expect(
           find.textContaining('Seluruh tahun pada wilayah terpilih'),
@@ -419,6 +435,12 @@ void main() {
       await tester.tap(find.text('2024').last);
       await tester.pumpAndSettle();
       expect(service.requests.last.year, 2024);
+      await recapScrollTo(
+        tester,
+        find.byKey(const ValueKey('recap-section-trends')),
+      );
+      await tester.tap(find.byKey(const ValueKey('recap-section-trends')));
+      await tester.pumpAndSettle();
       await recapScrollTo(tester, find.text('Rincian per bulan 2024'));
       await recapScrollTo(tester, find.text('Januari · 6 laporan'));
       expect(find.text('Januari · 6 laporan'), findsOneWidget);
@@ -455,7 +477,13 @@ void main() {
     );
     expect(find.text('Belum ada data'), findsWidgets);
     expect(find.text('0 laporan'), findsNothing);
-    await recapScrollTo(tester, find.text('Waktu respons'));
+    await recapScrollTo(
+      tester,
+      find.byKey(const ValueKey('recap-section-response')),
+    );
+    await tester.tap(find.byKey(const ValueKey('recap-section-response')));
+    await tester.pumpAndSettle();
+    await recapScrollTo(tester, find.byTooltip('Definisi Waktu respons'));
     expect(find.text('Rata-rata: 0 detik'), findsNothing);
     expect(tester.takeException(), isNull);
   });

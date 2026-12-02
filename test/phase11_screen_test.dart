@@ -33,25 +33,19 @@ void main() {
     },
   );
   testWidgets(
-    'statistics renders all counts, completed total and CSV sharing',
+    'statistics without regional service has no old statistics fallback',
     (tester) async {
-      final share = FakeShare();
-      final state = AdminOverviewProvider(FakeOverview(), 'admin', share);
-      addTearDown(state.dispose);
       await tester.pumpWidget(
-        ChangeNotifierProvider.value(
-          value: state,
-          child: const MaterialApp(home: Scaffold(body: StatsScreen())),
-        ),
+        const MaterialApp(home: Scaffold(body: StatsScreen())),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Total selesai'), findsOneWidget);
-      expect(find.text('Ditolak'), findsOneWidget);
-      await tester.scrollUntilVisible(find.text('Ekspor CSV'), 300);
-      expect(find.text('Elektronik'), findsOneWidget);
-      await tester.tap(find.text('Ekspor CSV'));
-      await tester.pumpAndSettle();
-      expect(share.calls, 1);
+      expect(
+        find.text('Layanan rekap wilayah belum tersedia.'),
+        findsOneWidget,
+      );
+      expect(find.text('Total selesai'), findsNothing);
+      expect(find.text('Ekspor CSV'), findsNothing);
+      expect(tester.takeException(), isNull);
     },
   );
 

@@ -22,6 +22,7 @@ import 'package:ecospot/services/admin_overview_service.dart';
 import 'package:ecospot/services/admin_service.dart';
 import 'package:ecospot/services/image_service.dart';
 import 'package:ecospot/services/location_service.dart';
+import 'package:ecospot/services/region_recap_service.dart';
 import 'package:ecospot/services/report_read_service.dart';
 import 'package:ecospot/services/report_submission_service.dart';
 import 'package:ecospot/widgets/status_marker.dart';
@@ -44,6 +45,7 @@ import 'officer_screen_test.dart' show OfficerReadService, WidgetEvidenceImages;
 import 'phase11_provider_test.dart' show FakeOverview;
 import 'phase8_provider_test.dart' show FakeNominatim;
 import 'report_read_provider_test.dart' show FakeReadService;
+import 'region_recap_screen_test.dart' show FakeRegionRecapService;
 
 Future<void> darkScreen(
   WidgetTester tester,
@@ -268,6 +270,7 @@ void main() {
         providers: [
           Provider<AdminService>.value(value: admin),
           Provider<AdminOverviewService>(create: (_) => FakeOverview()),
+          Provider<RegionRecapService>(create: (_) => FakeRegionRecapService()),
           Provider<ReportReadService>(create: (_) => FakeReadService()),
           ChangeNotifierProvider(create: (_) => AdminProvider(admin)),
         ],
@@ -295,7 +298,9 @@ void main() {
       await tester.ensureVisible(find.widgetWithText(Tab, 'Statistik'));
       await tester.tap(find.widgetWithText(Tab, 'Statistik'));
       await tester.pumpAndSettle();
-      expect(find.text('Statistik laporan'), findsOneWidget);
+      expect(find.text('Rekap wilayah'), findsOneWidget);
+      expect(find.byTooltip('Muat ulang antrean'), findsNothing);
+      expect(find.byTooltip('Muat ulang rekap'), findsOneWidget);
       await tester.ensureVisible(find.widgetWithText(Tab, 'Pengguna'));
       await tester.tap(find.widgetWithText(Tab, 'Pengguna'));
       await tester.pumpAndSettle();
