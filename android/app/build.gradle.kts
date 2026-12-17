@@ -36,7 +36,7 @@ val releaseRequested = gradle.startParameter.taskNames.any { it.contains("releas
 if (releaseRequested && !releaseConfigured) {
     throw GradleException(
         "Signing release EcoSpot belum siap. Buat keystore dan android/key.properties " +
-        "sesuai docs/PHASE12_RELEASE.md. Release tidak memakai debug signing."
+        "sesuai docs/RILIS_TERBARU.md. Release tidak memakai debug signing."
     )
 }
 
