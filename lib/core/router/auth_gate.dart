@@ -22,6 +22,8 @@ import '../../providers/officer_provider.dart';
 import '../../services/nominatim_service.dart';
 import '../../providers/address_search_provider.dart';
 import '../../screens/auth/login_screen.dart';
+import '../../screens/guest/guest_home.dart';
+import '../../services/guest_service.dart';
 import '../../screens/auth/register_screen.dart';
 import '../../screens/admin/dashboard_screen.dart';
 import '../../screens/map/map_screen.dart';
@@ -40,6 +42,7 @@ class AuthGate extends StatefulWidget {
 
 class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
   bool _register = false;
+  bool _guest = false;
   @override
   void initState() {
     super.initState();
@@ -120,6 +123,19 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
           ),
         );
       case AuthStatus.signedOut:
+        final guestService = context.read<GuestService?>();
+        if (_guest && guestService != null) {
+          return GuestHome(
+            service: guestService,
+            onAuthenticate: (register) {
+              auth.clearError();
+              setState(() {
+                _guest = false;
+                _register = register;
+              });
+            },
+          );
+        }
         return _register
             ? RegisterScreen(
                 onLogin: () {
@@ -128,12 +144,16 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
                 },
               )
             : LoginScreen(
+                onGuest: guestService == null
+                    ? null
+                    : () => setState(() => _guest = true),
                 onRegister: () {
                   auth.clearError();
                   setState(() => _register = true);
                 },
               );
       case AuthStatus.ready:
+        _guest = false;
         _register = false;
         return RealtimeRefresh(
           request: const LiveRequest.account(),

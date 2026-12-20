@@ -11,9 +11,11 @@ import 'status_marker.dart';
 Future<void> showReportSummary(
   BuildContext context,
   Report report,
-  ReportService service,
-) async {
-  final canOpenDetail = context.read<ReportReadService?>() != null;
+  ReportService service, {
+  Future<void> Function(String)? onOpenDetail,
+}) async {
+  final canOpenDetail =
+      onOpenDetail != null || context.read<ReportReadService?>() != null;
   final openDetail = await showModalBottomSheet<bool>(
     context: context,
     showDragHandle: true,
@@ -25,7 +27,11 @@ Future<void> showReportSummary(
     ),
   );
   if (openDetail == true && context.mounted) {
-    await openReportDetail(context, report.id);
+    if (onOpenDetail != null) {
+      await onOpenDetail(report.id);
+    } else {
+      await openReportDetail(context, report.id);
+    }
   }
 }
 

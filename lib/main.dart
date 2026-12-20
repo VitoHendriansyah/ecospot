@@ -39,6 +39,7 @@ import 'services/google_auth_service.dart';
 import 'services/wilayah_service.dart';
 import 'services/scoped_workflow_service.dart';
 import 'services/region_recap_service.dart';
+import 'services/guest_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -108,10 +109,12 @@ class EcoSpotApp extends StatelessWidget {
     this.realtimeService,
     this.scopedWorkflowService,
     this.regionRecapService,
+    this.guestService,
   });
   final SupabaseService? service;
   final ScopedWorkflowService? scopedWorkflowService;
   final RegionRecapService? regionRecapService;
+  final GuestService? guestService;
   final AuthService? authService;
   final ReportService? reportService;
   final ReportReadService? reportReadService;
@@ -147,6 +150,8 @@ class EcoSpotApp extends StatelessWidget {
             service != null);
     return MultiProvider(
       providers: [
+        if (guestService ?? service?.guestService case final guest?)
+          Provider<GuestService>.value(value: guest),
         if (regionRecapService ?? service case final recap?)
           Provider<RegionRecapService>.value(value: recap),
         if (scopedWorkflowService ?? service case final workflow?)

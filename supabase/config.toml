@@ -1,3 +1,6 @@
 [functions.send-push]
 # Database webhook uses a dedicated secret header, checked before any DB access.
 verify_jwt = false
+
+[functions.guest-photo]
+verify_jwt = false

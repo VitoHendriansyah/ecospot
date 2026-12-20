@@ -6,8 +6,9 @@ import '../../providers/auth_provider.dart';
 import '../../widgets/auth_form_layout.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key, required this.onRegister});
+  const LoginScreen({super.key, required this.onRegister, this.onGuest});
   final VoidCallback onRegister;
+  final VoidCallback? onGuest;
   @override
   State<LoginScreen> createState() => _LoginScreenState();
 }
@@ -103,6 +104,12 @@ class _LoginScreenState extends State<LoginScreen> {
                 onPressed: auth.isBusy ? null : widget.onRegister,
                 child: const Text('Belum punya akun? Daftar'),
               ),
+              if (widget.onGuest != null)
+                OutlinedButton.icon(
+                  onPressed: auth.isBusy ? null : widget.onGuest,
+                  icon: const Icon(Icons.visibility_outlined),
+                  label: const Text('Lanjut sebagai Guest'),
+                ),
             ],
           ),
         ),

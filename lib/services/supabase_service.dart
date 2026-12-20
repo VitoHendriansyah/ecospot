@@ -16,6 +16,7 @@ import '../models/report_submission.dart';
 import '../models/report_detail.dart';
 import '../models/status_log.dart';
 import 'report_read_service.dart';
+import 'guest_service.dart';
 import 'report_submission_service.dart';
 import 'report_service.dart';
 import 'auth_service.dart';
@@ -66,6 +67,10 @@ class SupabaseService
     this._client,
     this._clearNotificationTokenOnLogout,
   });
+
+  late final GuestService? guestService = _client == null
+      ? null
+      : SupabaseGuestService(_client, _httpClient, _config);
 
   final AppConfig _config;
   final http.Client _httpClient;

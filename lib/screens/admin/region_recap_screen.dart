@@ -22,11 +22,13 @@ class RegionRecapScreen extends StatefulWidget {
     this.viewerId,
     this.viewerScopeId,
     this.embedded = false,
+    this.publicMode = false,
   });
   final RegionRecapService service;
   final String? viewerId;
   final String? viewerScopeId;
   final bool embedded;
+  final bool publicMode;
   @override
   State<RegionRecapScreen> createState() => _RegionRecapScreenState();
 }
@@ -64,7 +66,8 @@ class _RegionRecapScreenState extends State<RegionRecapScreen> {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider?>();
     final profile = auth?.profile;
-    if (auth != null &&
+    if (!widget.publicMode &&
+        auth != null &&
         (auth.status != AuthStatus.ready ||
             profile?.role != UserRole.admin ||
             (widget.viewerId != null && profile?.id != widget.viewerId) ||
@@ -166,7 +169,7 @@ class _RegionRecapScreenState extends State<RegionRecapScreen> {
   List<Widget> _content(BuildContext context, RegionRecap data) => [
     const SizedBox(height: 8),
     Text(
-      'Cakupan akun: ${data.scope.name} (${_levelLabel(data.scope.level)})',
+      '${widget.publicMode ? 'Wilayah publik' : 'Cakupan akun'}: ${data.scope.name} (${_levelLabel(data.scope.level)})',
       style: Theme.of(context).textTheme.bodySmall,
     ),
     const SizedBox(height: 12),
@@ -340,7 +343,7 @@ class _RegionRecapScreenState extends State<RegionRecapScreen> {
             _infoTitle(
               context,
               'Jumlah laporan dalam periode',
-              'Laporan yang dibuat dalam periode dan wilayah terpilih beserta turunannya. Setiap laporan dihitung sekali, termasuk Ditolak bagi admin berwenang. Laporan tanpa wilayah tidak termasuk rekap.',
+              'Laporan yang dibuat dalam periode dan wilayah terpilih beserta turunannya. Setiap laporan dihitung sekali, termasuk Ditolak dalam angka agregat. Laporan tanpa wilayah tidak termasuk rekap.',
             ),
             if (data.total == 0)
               const Padding(
@@ -408,34 +411,36 @@ class _RegionRecapScreenState extends State<RegionRecapScreen> {
         ),
       ),
     ],
-    if (data.unassignedCount > 0) ...[
+    if (!widget.publicMode && data.unassignedCount > 0) ...[
       const SizedBox(height: 12),
       Text(
         '${data.unassignedCount} laporan lama belum ditentukan wilayahnya; tidak termasuk rekap. Angka ini memakai semua periode.',
       ),
     ],
-    const SizedBox(height: 16),
-    FilledButton.icon(
-      key: const ValueKey('recap-export'),
-      onPressed:
-          _busy ||
-              data.total == 0 ||
-              widget.service is! RegionRecapExportService
-          ? null
-          : () => _state.export(
-              context.read<CsvShareService?>() ?? ReportExportService(),
-              canShare: _canShare,
-            ),
-      icon: const Icon(Icons.file_download_outlined),
-      label: Text(
-        _state.isExporting ? 'Menyiapkan CSV…' : 'Ekspor CSV sesuai filter',
+    if (!widget.publicMode) ...[
+      const SizedBox(height: 16),
+      FilledButton.icon(
+        key: const ValueKey('recap-export'),
+        onPressed:
+            _busy ||
+                data.total == 0 ||
+                widget.service is! RegionRecapExportService
+            ? null
+            : () => _state.export(
+                context.read<CsvShareService?>() ?? ReportExportService(),
+                canShare: _canShare,
+              ),
+        icon: const Icon(Icons.file_download_outlined),
+        label: Text(
+          _state.isExporting ? 'Menyiapkan CSV…' : 'Ekspor CSV sesuai filter',
+        ),
       ),
-    ),
-    const SizedBox(height: 4),
-    Text(
-      'Daftar laporan sesuai wilayah dan periode yang dipilih.',
-      style: Theme.of(context).textTheme.bodySmall,
-    ),
+      const SizedBox(height: 4),
+      Text(
+        'Daftar laporan sesuai wilayah dan periode yang dipilih.',
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
+    ],
   ];
 
   List<Widget> _trends(BuildContext context, RegionRecap data) => [
@@ -482,42 +487,47 @@ class _RegionRecapScreenState extends State<RegionRecapScreen> {
     _infoTitle(
       context,
       'Waktu respons',
-      'Rata-rata adalah jumlah durasi dibagi n; median adalah nilai tengah (dua nilai tengah dirata-ratakan bila n genap). n adalah jumlah laporan yang dibuat dalam periode terpilih dengan pasangan status_logs pertama yang lengkap dan berurutan. Pasangan yang belum lengkap atau berurutan terbalik tidak dihitung. Penyelesaian di luar periode tetap dihitung jika laporan dibuat dalam periode.',
+      widget.publicMode
+          ? 'Rata-rata durasi pembuatan hingga selesai, berdasarkan pasangan status yang lengkap dan berurutan. n adalah jumlah laporan yang dihitung.'
+          : 'Rata-rata adalah jumlah durasi dibagi n; median adalah nilai tengah (dua nilai tengah dirata-ratakan bila n genap). n adalah jumlah laporan yang dibuat dalam periode terpilih dengan pasangan status_logs pertama yang lengkap dan berurutan. Pasangan yang belum lengkap atau berurutan terbalik tidak dihitung. Penyelesaian di luar periode tetap dihitung jika laporan dibuat dalam periode.',
     ),
-    for (final key in _metricDefinitions.keys)
+    for (final key
+        in widget.publicMode ? ['created_completed'] : _metricDefinitions.keys)
       _responseMetric(
         context,
         data.durations.where((metric) => metric.key == key).firstOrNull,
         key,
       ),
-    const SizedBox(height: 12),
-    _sectionCard(context, [
-      _infoTitle(
-        context,
-        'Pernah diteruskan',
-        'Jumlah laporan yang dibuat dalam periode terpilih dan pernah diteruskan oleh verifikator. Satu laporan dihitung sekali meskipun diteruskan beberapa kali. Pemindahan oleh admin saja tidak dihitung sebagai penerusan.',
-      ),
-      Text(
-        data.total == 0 ? 'Belum ada data' : '${data.forwardedCount} laporan',
-        style: Theme.of(context).textTheme.titleLarge,
-      ),
+    if (!widget.publicMode) ...[
       const SizedBox(height: 12),
-      _infoTitle(
-        context,
-        'Menunggu verifikasi > 2 hari',
-        'Laporan Baru dalam wilayah terpilih yang dibuat lebih dari 48 jam sebelum waktu server. Memakai semua periode, tidak mengikuti filter periode. Tepat 48 jam belum termasuk.',
-      ),
-      Text(
-        data.annual.isEmpty
-            ? 'Belum ada data'
-            : '${data.waitingVerificationCount} laporan',
-        style: Theme.of(context).textTheme.titleLarge,
-      ),
-      const SizedBox(height: 4),
-      const Text(
-        'Semua periode · tidak mengikuti filter periode · lebih dari 48 jam sejak dibuat.',
-      ),
-    ]),
+      _sectionCard(context, [
+        _infoTitle(
+          context,
+          'Pernah diteruskan',
+          'Jumlah laporan yang dibuat dalam periode terpilih dan pernah diteruskan oleh verifikator. Satu laporan dihitung sekali meskipun diteruskan beberapa kali. Pemindahan oleh admin saja tidak dihitung sebagai penerusan.',
+        ),
+        Text(
+          data.total == 0 ? 'Belum ada data' : '${data.forwardedCount} laporan',
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+        const SizedBox(height: 12),
+        _infoTitle(
+          context,
+          'Menunggu verifikasi > 2 hari',
+          'Laporan Baru dalam wilayah terpilih yang dibuat lebih dari 48 jam sebelum waktu server. Memakai semua periode, tidak mengikuti filter periode. Tepat 48 jam belum termasuk.',
+        ),
+        Text(
+          data.annual.isEmpty
+              ? 'Belum ada data'
+              : '${data.waitingVerificationCount} laporan',
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+        const SizedBox(height: 4),
+        const Text(
+          'Semua periode · tidak mengikuti filter periode · lebih dari 48 jam sejak dibuat.',
+        ),
+      ]),
+    ],
   ];
 
   Widget _sectionCard(BuildContext context, List<Widget> children) => Card(
@@ -549,7 +559,8 @@ class _RegionRecapScreenState extends State<RegionRecapScreen> {
               const Text('Belum ada data')
             else ...[
               Text('Rata-rata: ${formatRecapDuration(metric.meanSeconds)}'),
-              Text('Median: ${formatRecapDuration(metric.medianSeconds)}'),
+              if (!widget.publicMode)
+                Text('Median: ${formatRecapDuration(metric.medianSeconds)}'),
             ],
             Text(
               'n = ${metric?.n ?? 0} laporan dengan pasangan log yang valid',

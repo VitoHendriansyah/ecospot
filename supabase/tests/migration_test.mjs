@@ -60,7 +60,7 @@ try {
   `);
   const routingFiles = readdirSync(migrations).filter(f => /^2026112400000[23]_/.test(f)).sort();
   const recapFiles = readdirSync(migrations).filter(f => /^2026112500000[01]_region_.*[.]sql$/.test(f)).sort();
-  for (const file of readdirSync(migrations).filter(f => f.endsWith('.sql') && !routingFiles.includes(f) && !recapFiles.includes(f)).sort()) {
+  for (const file of readdirSync(migrations).filter(f => f.endsWith('.sql') && !routingFiles.includes(f) && !recapFiles.includes(f) && f !== '20261218000000_guest_mode.sql').sort()) {
     let sql = readFileSync(resolve(migrations, file), 'utf8');
     if (file === '20261025000000_push_webhooks.sql') {
       sql = sql.replace(/^create extension if not exists (pg_net|supabase_vault).*;$/gm, '-- pg_net/Vault boundary fixtures above');
@@ -792,6 +792,46 @@ try {
   for (const file of recapFiles) await ok(`migration ${file}`,()=>db.exec(readFileSync(resolve(migrations,file),'utf8')));
   const {regionRecapChecks}=await import(pathToFileURL(resolve(migrations,'../tests/region_recap_checks.mjs')));
   await regionRecapChecks(db,ok,{admin,w,officer});
+  await ok('migration guest mode',()=>db.exec(readFileSync(resolve(migrations,'20261218000000_guest_mode.sql'),'utf8')));
+  await db.exec("reset role; select set_config('request.jwt.claim.sub','',false);");
+  const guestPhoto = await value("select id from report_photos where report_id='"+report+"' limit 1");
+  await db.exec("set role anon");
+  await ok('guest public projections redact identities and rejected reports', async () => {
+    const map = await value("select guest_map_reports()");
+    assert.ok(map.length > 0);
+    assert.ok(map.every(row => row.status !== 'ditolak' && !('reporter_id' in row) && !('assigned_to' in row)));
+    const detail = await value("select guest_report_detail('"+report+"')");
+    assert.ok(detail);
+    assert.ok(!('reporter_id' in detail.report));
+    assert.ok(detail.logs.every(row => !('diubah_oleh' in row) && !('catatan' in row)));
+    assert.ok(detail.photos.every(row => !('url' in row)));
+    assert.ok(detail.comments.every(row => !('user_id' in row)));
+    assert.equal(await value("select guest_report_detail('"+rejected+"')"), null);
+    await denied("select guest_photo_source('"+guestPhoto+"')", /permission denied/);
+  });
+  await ok('guest statistics expose aggregates only, private tables and admin RPC denied', async () => {
+    const recap = await value('select guest_region_recap()');
+    assert.ok(recap.total > 0);
+    assert.equal(recap.durations.length, 1);
+    assert.equal(recap.durations[0].key, 'created_completed');
+    assert.equal(recap.durations[0].median_seconds, null);
+    assert.equal(recap.forwarded_count, 0);
+    assert.equal(recap.waiting_verification_count, 0);
+    await denied('select * from reports', /permission denied/);
+    await denied('select * from profiles', /permission denied/);
+    await denied('select admin_region_recap()', /permission denied/);
+    await denied("update reports set status='selesai'", /permission denied/);
+    assert.equal(await value("select count(*)::int from storage.objects where bucket_id='report-photos'"), 0);
+  });
+  await db.exec('reset role');
+  await ok('guest photo proxy only resolves existing public report photos', async () => {
+    const rejectedPhoto = await value("select id from report_photos where report_id='"+rejected+"' limit 1");
+    assert.ok(guestPhoto && rejectedPhoto);
+    await db.exec('set role service_role');
+    assert.ok(await value("select guest_photo_source('"+guestPhoto+"')"));
+    assert.equal(await value("select guest_photo_source('"+rejectedPhoto+"')"), null);
+    await db.exec('reset role');
+  });
   console.log(`\n${checks} SQL checks passed. pg_net/Vault transport uses fixtures, not live services.`);
 } catch (error) {
   console.error(error.message);

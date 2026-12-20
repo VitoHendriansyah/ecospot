@@ -30,8 +30,15 @@ import '../../widgets/realtime_refresh.dart';
 import '../report/create_report_screen.dart';
 
 class MapScreen extends StatefulWidget {
-  const MapScreen({super.key, this.tileProviderFactory});
+  const MapScreen({
+    super.key,
+    this.tileProviderFactory,
+    this.onGuestLogin,
+    this.onGuestDetail,
+  });
   final TileProvider Function()? tileProviderFactory;
+  final VoidCallback? onGuestLogin;
+  final Future<void> Function(String)? onGuestDetail;
   @override
   State<MapScreen> createState() => _MapScreenState();
 }
@@ -159,6 +166,10 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _createReport() async {
+    if (widget.onGuestLogin != null) {
+      widget.onGuestLogin!();
+      return;
+    }
     final profile = context.read<AuthProvider>().profile;
     final service = context.read<ReportSubmissionService?>();
     if (profile?.role != UserRole.warga || service == null) return;
@@ -216,6 +227,9 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
     );
     if (map == null || reports == null) {
       return const Center(child: Text('Data peta belum tersedia.'));
+    }
+    if (widget.onGuestLogin != null) {
+      return _mapContents(context, map, reports, selectedAddress);
     }
     return RealtimeRefresh(
       request: const LiveRequest.reports(),
@@ -320,6 +334,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                                 context,
                                 report,
                                 reports.service,
+                                onOpenDetail: widget.onGuestDetail,
                               ),
                             ),
                           ),
@@ -504,9 +519,10 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                   ],
                 ),
               ),
-              if (context.watch<AuthProvider?>()?.profile?.role ==
-                      UserRole.warga &&
-                  context.read<ReportSubmissionService?>() != null)
+              if (widget.onGuestLogin != null ||
+                  (context.watch<AuthProvider?>()?.profile?.role ==
+                          UserRole.warga &&
+                      context.read<ReportSubmissionService?>() != null))
                 Positioned(
                   bottom: 16,
                   right: 16,
