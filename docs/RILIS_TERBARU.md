@@ -1,38 +1,45 @@
-# Rilis EcoSpot 0.1.3
+# Rilis EcoSpot 0.1.4
 
 | Informasi | Nilai |
 | --- | --- |
-| Versi dan build | 0.1.3, build 4 |
+| Versi dan build | 0.1.4, build 5 |
 | Paket Android | `com.ecospot.ecospot` |
 | Android minimum | Android 8.0 (API 26) |
 | Target APK | API 36 |
 | Berkas distribusi | `EcoSpot.apk` |
-| Tanggal paket distribusi | 9 Desember 2026 |
+| Paket ZIP | `EcoSpot-0.1.4-build5-20261221.zip` |
+| Tanggal paket distribusi | 21 Desember 2026 |
 
 ## Ringkasan rilis
 
-- Verifikator memeriksa laporan dalam cakupan kelurahannya. Admin mengatur penugasan berdasarkan cakupan wilayah.
-- Riwayat menampilkan linimasa dan foto bukti penanganan.
-- Statistik admin menampilkan rekap per kota, kecamatan, atau kelurahan. Ekspor CSV mengikuti wilayah dan periode terpilih.
+- Guest Mode dapat diakses dari halaman login melalui tombol Lanjut sebagai Guest.
+- Guest dapat melihat peta, detail laporan publik, dan statistik kota, kecamatan, serta kelurahan tanpa akun. Identitas akun disembunyikan dari data publik.
+- Profil Guest menyediakan pilihan masuk, daftar, tema, dan kebijakan data. Pelaporan, dukungan, dan komentar memerlukan autentikasi.
+- Statistik publik menampilkan jumlah per status, tren tahunan dan bulanan, serta rata-rata penyelesaian. Ekspor CSV tersedia bagi admin sesuai cakupan.
+- Verifikasi, penugasan, riwayat, notifikasi, draf offline, dan rekap admin tetap tersedia sesuai peran.
+- Tampilan tombol Masuk dan Daftar di Profil Guest telah dirapikan dan ikon mata di tombol Lanjut sebagai Guest dihapus.
 
 ## Pemasangan
 
-1. Gunakan `EcoSpot.apk` yang diberikan oleh tim.
-2. Buka APK di perangkat Android. Beri izin pemasangan dari aplikasi pembuka file jika Android memintanya, lalu pilih **Instal**.
-3. Buka EcoSpot dan masuk dengan akun yang sesuai.
+1. Gunakan `EcoSpot.apk` dari paket distribusi tim.
+2. Buka APK di perangkat Android. Beri izin pemasangan dari aplikasi pembuka file jika diminta, lalu pilih **Instal** atau **Perbarui**.
+3. Buka EcoSpot, masuk dengan akun atau pilih **Lanjut sebagai Guest**.
+4. Gunakan panduan dan checklist uji manual dalam ZIP untuk pengujian build ini.
 
-Pembaruan APK memakai ID paket dan sertifikat signing yang sama. Paket distribusi berukuran 61.391.323 byte dengan SHA-256 berikut.
+APK telah diverifikasi menggunakan apksigner (skema v2 valid). ID paket dan sertifikat signing sama dengan build 4. APK berukuran 61568739 byte dengan SHA-256 berikut.
 
 ```text
-5f5e3182603fd475e6cb75612c75771eec16e0cf83b4503207194ddc1c42da1c
+eb4ec3a80d22aef00f476a7ad10de7892577920252d9ecdfeb126b7563f47948
 ```
+
+Pengujian otomatis Guest Mode mencakup 374 tes Flutter, 168 pemeriksaan SQL lokal, dan 2 tes proxy foto yang lulus pada implementasi awal. Revisi tampilan berikutnya lulus analisis Flutter dan 3 tes Guest Mode. Pengujian manual APK 0.1.4 build 5 pada perangkat perlu dicatat dalam checklist distribusi.
 
 ## Build dari kode sumber
 
-1. Siapkan Flutter stable, Android SDK, dan konfigurasi Supabase. Untuk database baru, terapkan migrasi di [supabase/migrations](../supabase/migrations) sesuai urutan nama berkas.
+1. Siapkan Flutter stable, Android SDK, dan konfigurasi Supabase. Terapkan migrasi di [supabase/migrations](../supabase/migrations) sesuai urutan nama berkas. Guest Mode memerlukan [migrasi Guest Mode](../supabase/migrations/20261218000000_guest_mode.sql) serta Edge Function [guest-photo](../supabase/functions/guest-photo).
 2. Salin [contoh konfigurasi Supabase](../config/supabase.example.json) ke `config/supabase.local.json`. Isi URL proyek dan kunci publik. Jika memakai login Google, siapkan OAuth dan SHA-1 sertifikat release pada konfigurasi Firebase/Google, lalu letakkan `google-services.json` di `android/app/`.
 3. Salin [contoh konfigurasi signing](../android/key.properties.example) ke `android/key.properties` dan gunakan keystore release yang sesuai. Simpan kunci privat, kata sandi, dan secret backend di luar Git.
-4. Dari direktori proyek, jalankan:
+4. Dari direktori proyek, jalankan perintah berikut.
 
 ```powershell
 flutter pub get
