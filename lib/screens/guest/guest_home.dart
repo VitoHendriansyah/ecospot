@@ -165,6 +165,7 @@ class _GuestProfile extends StatelessWidget {
           onPressed: () => onAuthenticate(false),
           child: const Text('Masuk'),
         ),
+        const SizedBox(height: 12),
         OutlinedButton(
           onPressed: () => onAuthenticate(true),
           child: const Text('Daftar'),

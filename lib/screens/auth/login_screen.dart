@@ -105,10 +105,9 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: const Text('Belum punya akun? Daftar'),
               ),
               if (widget.onGuest != null)
-                OutlinedButton.icon(
+                OutlinedButton(
                   onPressed: auth.isBusy ? null : widget.onGuest,
-                  icon: const Icon(Icons.visibility_outlined),
-                  label: const Text('Lanjut sebagai Guest'),
+                  child: const Text('Lanjut sebagai Guest'),
                 ),
             ],
           ),
