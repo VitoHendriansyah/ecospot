@@ -359,6 +359,41 @@ void main() {
     expect(service.writes, 1);
   });
   testWidgets(
+    'canceling start confirmation keeps task status and skips service call',
+    (tester) async {
+      final service = FakeOfficerService();
+      final tasks = await pumpTasks(tester, service);
+      await tester.tap(find.text('Lihat detail'));
+      await tester.pumpAndSettle();
+      expect(service.items.single.status, ReportStatus.diverifikasi);
+      expect(tasks.find('task')?.status, ReportStatus.diverifikasi);
+      expect(
+        find.widgetWithText(FilledButton, 'Mulai Tangani'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Mulai Tangani'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.text('Mulai tangani laporan?'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(TextButton, 'Batal'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text('Mulai tangani laporan?'), findsNothing);
+      expect(service.writes, 0);
+      expect(service.items.single.status, ReportStatus.diverifikasi);
+      expect(tasks.find('task')?.status, ReportStatus.diverifikasi);
+      expect(find.text('Diverifikasi'), findsWidgets);
+      expect(
+        find.widgetWithText(FilledButton, 'Mulai Tangani'),
+        findsOneWidget,
+      );
+      expect(find.widgetWithText(FilledButton, 'Selesaikan'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+  testWidgets(
     'camera/gallery evidence enables completion and completed detail',
     (tester) async {
       final service = FakeOfficerService()
