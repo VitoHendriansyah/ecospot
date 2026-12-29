@@ -16,9 +16,12 @@ import 'report_service_test.dart' show row, jsonResponse;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  ReportSubmission input({String? wilayahId}) => ReportSubmission(
+  ReportSubmission input({
+    String? wilayahId,
+    String authorId = userId,
+  }) => ReportSubmission(
     id: newReportId(),
-    authorId: userId,
+    authorId: authorId,
     wilayahId: wilayahId,
     position: const LatLng(.92, 104.45),
     wasteType: WasteType.organik,
@@ -125,6 +128,42 @@ void main() {
         ReportStatus.baru,
       );
       expect(rpcCalls, 1);
+    },
+  );
+
+  test(
+    'a different active account cannot upload photos or create the report',
+    () async {
+      final requests = <http.Request>[];
+      final httpClient = MockClient((request) async {
+        if (request.url.path == '/auth/v1/token') {
+          return jsonResponse(request, sessionResponse());
+        }
+        requests.add(request);
+        return jsonResponse(request, {}, status: 500);
+      });
+      final client = clientFor(httpClient);
+      addTearDown(client.dispose);
+      final service = SupabaseService(
+        config: config,
+        httpClient: httpClient,
+        client: client,
+      );
+      await service.signIn(email: 'uji@example.com', password: 'Password123!');
+      expect(service.currentUserId, userId);
+
+      final submission = input(authorId: '00000000-0000-0000-0000-000000000002');
+      await expectLater(
+        service.submitReport(submission, onProgress: (_) {}),
+        throwsA(
+          isA<ReportFailure>().having(
+            (failure) => failure.message,
+            'message',
+            'Sesi telah berubah. Masuk kembali sebelum mengirim laporan.',
+          ),
+        ),
+      );
+      expect(requests, isEmpty);
     },
   );
 
