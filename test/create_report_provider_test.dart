@@ -176,6 +176,13 @@ void main() {
       expect(provider.position, first.position);
     },
   );
+  test('description is trimmed before it reaches the service', () async {
+    await validForm();
+    provider.description = '  Sampah di tepi jalan  ';
+
+    expect(await provider.submit(), isNotNull);
+    expect(service.requests.single.description, 'Sampah di tepi jalan');
+  });
   test('compression targets preserve aspect ratio and never upscale', () {
     expect(ImageService.targetSize(4032, 3024), (1280, 960));
     expect(ImageService.targetSize(3024, 4032), (960, 1280));
